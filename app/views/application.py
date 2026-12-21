@@ -1140,6 +1140,8 @@ def household_members(request, **kwargs):
                                 "form_data": json.dumps(household_info)
                                 if household_info
                                 else [],
+                                "supported_content_types": supported_content_types.values(),
+                                "display_content_types": ", ".join(supported_content_types),
                             },
                         )
 
@@ -1226,6 +1228,8 @@ def household_members(request, **kwargs):
                         "form_data": json.dumps(household_info)
                         if household_info
                         else [],
+                        "supported_content_types": supported_content_types.values(),
+                        "display_content_types": ", ".join(supported_content_types),
                     },
                 )
 
@@ -1289,6 +1293,8 @@ def household_members(request, **kwargs):
                 "update_mode": update_mode,
                 "adult_id_href": reverse("app:accepted_adult_ids"),
                 "form_data": json.dumps(household_info) if household_info else [],
+                "supported_content_types": supported_content_types.values(),
+                "display_content_types": ", ".join(supported_content_types),
                 "renewal_mode": renewal_mode,
             },
         )
