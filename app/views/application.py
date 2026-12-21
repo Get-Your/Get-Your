@@ -173,6 +173,7 @@ def get_ready(request, **kwargs):
                 "step": 0,
                 "form_page_number": form_page_number,
                 "title": "Ready some Necessary Documents",
+                "adult_id_href": reverse("app:accepted_adult_ids"),
                 "eligiblity_programs": eligiblity_programs,
                 "renewal_mode": renewal_mode,
             },
