@@ -246,7 +246,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
             var empty_identification_paths = 0;
             $(".household_member").each(function () {
                 var household_member = $(this).attr("id");
-                var identification_path = $(`#${household_member} > input[name="identification_path"]`).val();
+                var identification_path = $(this).find("input[id='id_identification_path']").val();
                 if (identification_path === "") {
                     empty_identification_paths++;
                     $(`#${household_member} > .file-upload-btn`).css("background-color", "red");
