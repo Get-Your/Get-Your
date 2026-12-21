@@ -110,7 +110,7 @@ class QualificationStatus(Enum):
 
 
 def broadcast_sms(phone_Number):
-    message_to_broadcast = "Thank you for creating an account with Get FoCo! Be sure to review the programs you qualify for on your dashboard and click on Apply Now to finish the application process!"
+    message_to_broadcast = "Thank you for creating an account with Get FoCo! Be sure to review the programs you qualify for on your dashboard and click/tap on Apply Now to finish the application process!"
     client = Client(settings.TWILIO_ACCOUNT_SID, settings.TWILIO_AUTH_TOKEN)
 
     try:
