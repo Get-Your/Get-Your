@@ -182,17 +182,35 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
             if (file) {
                 var reader = new FileReader()
                 reader.onload = (e) => {
-                    Swal.fire({
-                        title: "Your uploaded file",
-                        confirmButtonColor: '#13467D',
-                        imageUrl: e.target.result,
-                        imageAlt: "The uploaded file"
-                    }).then((result) => {
-                        // Set the background color of the file-upload-btn to green and
-                        // change the text of the button to "Uploaded" and disable the button
-                        $(this).css("background-color", "green");
-                        $(this).text("File Uploaded");
-                    });
+                    // Open a PDF with an embed
+                    if (e.target.result.startsWith("data:application/pdf")) {
+                        Swal.fire({
+                            title: "Your uploaded file",
+                            confirmButtonColor: '#13467D',
+                            // The height setting is tricky because the embed will be scrollable (as applicable); don't want to confuse the user with too many differing scrollbars
+                            // Set the height as the 'window height' less 250 vertical pixels (needed for the static portions of the dialog).
+                            // This is consistent regardless of user zoom levels because $(window).height() is contextual with window zoom
+                            // Note that this is the largest comfortable embed size, which might look strange for single-page PDFs
+                            html: '<embed width="100%" height="' + ($(window).height() - 250) + 'px" name="pdfviewer" src="' + e.target.result + '">'
+                        }).then((result) => {
+                            // Set the background color of the file-upload-btn to green and
+                            // change the text of the button to "Uploaded" and disable the button
+                            $(this).css("background-color", "green");
+                            $(this).text("File Uploaded");
+                        });
+                    } else {
+                        Swal.fire({
+                            title: "Your uploaded file",
+                            confirmButtonColor: '#13467D',
+                            imageUrl: e.target.result,
+                            imageAlt: "The uploaded file"
+                        }).then((result) => {
+                            // Set the background color of the file-upload-btn to green and
+                            // change the text of the button to "Uploaded" and disable the button
+                            $(this).css("background-color", "green");
+                            $(this).text("File Uploaded");
+                        });
+                    }
 
                     // Set the value of the nearest id_identification_path to the file
                     // Encode the file contents as a Base64 string
