@@ -61,6 +61,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     </div>
     {% endfor %}
 
+    <div class="footer-pad">&nbsp;</div>
+
     <div class="footer">
         {% if update_mode %}
         <input type="hidden" name="update_mode" value="true">
@@ -194,7 +196,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
                             icon: "error",
                             title: "File is not a valid type",
                             confirmButtonColor: '#13467D',
-                            confirmButtonText: "Try again",
                             text: "Only these file types are supported: {{ display_content_types }}"
                         });
                     } else {
@@ -258,7 +259,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
                     title: 'Household Information',
                     text: 'Please upload a photo of your ID for each member of your household.',
                     icon: 'error',
-                    confirmButtonText: 'Ok',
                     confirmButtonColor: '#13467D'
                 });
             }

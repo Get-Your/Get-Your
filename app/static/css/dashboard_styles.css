@@ -198,12 +198,6 @@ td {
         width: 74%;
         margin-left: 400px;
         height: 41vw;
-        display: flex;
-        flex-flow: column wrap;
-        /* Shorthand – you could use ‘flex-direction: column’ and ‘flex-wrap: wrap’ instead */
-        justify-content: flex-start;
-        align-items: flex-start;
-        overflow-x: scroll;
     }
 
     .dashboard-container {
@@ -522,7 +516,6 @@ td {
         font-size: 40px;
         display: block;
         padding-top: 200px;
-        padding-left: 50px;
         padding-right: 50px;
     }
 
@@ -531,7 +524,6 @@ td {
         font-size: 20px;
         display: block;
         padding-top: 15px;
-        padding-left: 50px;
         padding-right: 50px;
     }
 

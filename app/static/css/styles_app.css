@@ -47,13 +47,15 @@ input[type="checkbox"] {
     }
 
     #message p {
-        padding: 10px 35px;
+        padding-right: 35px;
+        padding-bottom: 10px;
         font-size: 18px;
     }
 
     /* Add a green text color and a checkmark when the requirements are right */
     .valid {
         color: green;
+        padding-left: 35px;
     }
 
     .valid:before {
@@ -65,6 +67,7 @@ input[type="checkbox"] {
     /* Add a red text color and an "x" when the requirements are wrong */
     .invalid {
         color: red;
+        padding-left: 35px;
     }
 
     .invalid:before {
@@ -288,7 +291,7 @@ input[type="checkbox"] {
         color: white;
         font-size: 40px;
         display: block;
-        padding-top: 200px;
+        padding-top: 15vh;
         padding-left: 50px;
         padding-right: 50px;
     }
@@ -383,10 +386,15 @@ input[type="checkbox"] {
         /*These two lines made the button stick to the bottom*/
 
         width: 100%;
-        height: 12vh;
+        height: 110px;
         padding-top: 50px;
 
         position: absolute;
+    }
+
+    .footer-pad {
+        /* This doesn't apply for large screens */
+        display: none;
     }
 
     /*TODO: Do we want to make the link highlights disappear?*/
@@ -439,7 +447,6 @@ input[type="checkbox"] {
         position: absolute;
         color: var(--darkblue);
         font-size: max(2vw, 14px);
-        left: 5px;
         top: 30px;
         pointer-events: none;
         transition: 0.2s ease-in-out;
@@ -601,22 +608,26 @@ input[type="checkbox"] {
     /* Add a green text color and a checkmark when the requirements are right */
     .valid {
         color: green;
+        padding-left: 10px;
     }
 
     .valid:before {
         position: relative;
-        left: -35px;
+        /* Move this 'left' the same amount as the parent's 'padding-left' */
+        left: -10px;
         content: "✔";
     }
 
     /* Add a red text color and an "x" when the requirements are wrong */
     .invalid {
         color: red;
+        padding-left: 10px;
     }
 
     .invalid:before {
         position: relative;
-        left: -35px;
+        /* Move this 'left' the same amount as the parent's 'padding-left' */
+        left: -10px;
         content: "✖";
     }
 
@@ -635,7 +646,6 @@ input[type="checkbox"] {
     body {
         font-family: Montserrat;
         font-style: normal;
-        overflow-x: hidden;
         width: 100%;
         box-sizing: border-box;
         position: relative;
@@ -647,7 +657,6 @@ input[type="checkbox"] {
     /*Keep floating contents inside respective parents*/
     div {
         position: relative;
-        overflow-x: hidden;
     }
 
     /*Set up font sizes*/
@@ -737,7 +746,6 @@ input[type="checkbox"] {
 
     .content {
         margin: 5vw;
-        height: 70vh;
     }
 
     button {
@@ -812,11 +820,16 @@ input[type="checkbox"] {
         display: flex;
         justify-content: center;
         /*These two lines make the button stick to the bottom*/
-        position: fixed;
-        bottom: 0;
-        width: 90%;
-        height: 12vh;
+        width: 100%;
+        height: 110px;
         /*footer button fix?*/
+
+        position: absolute;
+    }
+
+    .footer-pad {
+        /* Give a bit of space between the final elements and the footer (where applicable) */
+        height: 35px;
     }
 
     /*TODO: Do we want to make the link highlights disappear?*/
@@ -841,12 +854,15 @@ input[type="checkbox"] {
     .input {
         position: relative;
         padding: 20px 0px;
-        /*need height to be 100%*/
+    }
+
+    .input .double-line {
+        max-width: 50%;
     }
 
     input {
         font-size: 16px;
-        padding: 5px;
+        padding: 5px 0 5px;
         font-weight: 700;
         display: block;
         border: none;
@@ -869,7 +885,6 @@ input[type="checkbox"] {
         position: absolute;
         color: white;
         font-size: 12px;
-        left: 5px;
         top: 20px;
         pointer-events: none;
         transition: 0.2s ease-in-out;

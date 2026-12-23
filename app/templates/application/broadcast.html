@@ -44,17 +44,16 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
     <br>
 
-    <div class="fadeLarge"><a class=yellow href="{% url 'app:broadcast' %}" style="font-size: 2vw;"><u>Click/tap here to
+    <div class="fadeLarge"><a class=yellow href="{% url 'app:broadcast' %}" style="font-size: max(1vw, 16px);"><u>Click/tap here to
                 re-send it!</u></a></b></div>
-    <div class="fadeSmall"><a href="{% url 'app:broadcast' %}" style="font-size: 2vw;"><u>Click/tap here to re-send
+    <div class="fadeSmall"><a href="{% url 'app:broadcast' %}" style="font-size: max(2vw, 20px);"><u>Click/tap here to re-send
                 it!</u></a></b></div>
-    <!--Whatever I need in the other pages, I can enter it here-->
-
-    <br>
     <br>
     <br>
 
-    <button onclick="location.href='{% url 'app:dashboard' %}'"> CONTINUE </button>
+    <div class="footer">
+        <button onclick="location.href='{% url 'app:dashboard' %}'"> CONTINUE </button>
+    </div>
 </div>
 
 {% endblock %}

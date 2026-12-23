@@ -75,40 +75,38 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
             <div class="fadeSmall">
                 <div class="sideNav" style="padding-left: 0;">
     
-                    <ul>
-                        <p style="color: var(--yellow); font-weight: 700; font-size: 25px;">Get <span style="color: white"></span>
-                                FoCo</p>
-                        </p>
-                        <p> <img src="{% static 'img/Dashboard.svg' %}"> <a
-                                style="color: {{ dashboard_color }}; text-decoration:none; "
-                                href="{% url 'app:dashboard' %}">Dashboard</a></p>
-                        <p> <img src="{% static 'img/ProgramList.svg' %}"> <a
-                                style="color:{{ program_list_color }}; text-decoration:none;"
-                                href="{% url 'app:programs_list' %}">Programs</a></p>
-                        <p> <img src="{% static 'img/Settings.svg' %}"> <a
-                                style="color:{{ Settings_color }};text-decoration:none; "
-                                href="{% url 'app:user_settings' %}">Settings</a></p>
-                        {% if enable_renew_now %}
-                        <p><i class="fa-solid fa-rotate-right"></i>
-                            <a class="renew_now" style="color:white;text-decoration:none; " href="javascript:void(0)">Renew Now</a></p>
-                        {% endif %}
-                        {% if badge_visible %}
-                        <p class="badge"> <i class="fa-solid fa-certificate"></i><a
-                                style="color:white;text-decoration:none;padding-left:10px;" href="#">Badge</a></p>
-                        {% endif %}
-                        <p> <img src="{% static 'img/PrivacyPolicy.svg' %}"> <a
-                                style="color:{{ Privacy_Policy_color }};text-decoration:none; "
-                                href="{% url 'app:privacy' %}">Privacy Policy</a></p>
-                        <p> <img src="{% static 'img/envelope-fill.svg' %}"> <a style="color:white;text-decoration:none; "
-                                href="mailto:{{ contact_email }}">Contact Us</a></p>
-                        <p> <img src="{% static 'img/LogOut.svg' %}"> <a style="color:white;text-decoration:none; "
-                                href="{% url 'app:index' %}">Log Out</a></p>
-                        <p style="position: absolute; bottom: 22px; font-size: 15px; left: 0px; right: 0px; display: block; margin-left: auto; margin-right: auto;">
-                            Service brought to you by the City of Fort Collins.</p>
-                        <img style="align-items:center; position:absolute; bottom: 80px; left: 0px; right: 0px; display: block; margin-left: auto; margin-right: auto; width: 50%;"
-                            src="{% static 'img/CityLogoWhite-01.png' %}">
-                        <span class="notranslate" style="position: absolute; bottom: 10px; font-size: 12px; left: 0px; right: 0px; display: block; margin-left: auto; margin-right: auto; color: #bdccdb;">Get FoCo {{ code_version }}</span>
-                    </ul>
+                    <p style="color: var(--yellow); font-weight: 700; font-size: 25px;">Get <span style="color: white"></span>
+                            FoCo</p>
+                    </p>
+                    <p> <img src="{% static 'img/Dashboard.svg' %}"> <a
+                            style="color: {{ dashboard_color }}; text-decoration:none; "
+                            href="{% url 'app:dashboard' %}">Dashboard</a></p>
+                    <p> <img src="{% static 'img/ProgramList.svg' %}"> <a
+                            style="color:{{ program_list_color }}; text-decoration:none;"
+                            href="{% url 'app:programs_list' %}">Programs</a></p>
+                    <p> <img src="{% static 'img/Settings.svg' %}"> <a
+                            style="color:{{ Settings_color }};text-decoration:none; "
+                            href="{% url 'app:user_settings' %}">Settings</a></p>
+                    {% if enable_renew_now %}
+                    <p><i class="fa-solid fa-rotate-right"></i>
+                        <a class="renew_now" style="color:white;text-decoration:none; " href="javascript:void(0)">Renew Now</a></p>
+                    {% endif %}
+                    {% if badge_visible %}
+                    <p class="badge"> <i class="fa-solid fa-certificate"></i><a
+                            style="color:white;text-decoration:none;padding-left:10px;" href="#">Badge</a></p>
+                    {% endif %}
+                    <p> <img src="{% static 'img/PrivacyPolicy.svg' %}"> <a
+                            style="color:{{ Privacy_Policy_color }};text-decoration:none; "
+                            href="{% url 'app:privacy' %}">Privacy Policy</a></p>
+                    <p> <img src="{% static 'img/envelope-fill.svg' %}"> <a style="color:white;text-decoration:none; "
+                            href="mailto:{{ contact_email }}">Contact Us</a></p>
+                    <p> <img src="{% static 'img/LogOut.svg' %}"> <a style="color:white;text-decoration:none; "
+                            href="{% url 'app:index' %}">Log Out</a></p>
+                    <p style="font-size: 15px; display: block; margin-left: auto; margin-right: auto;">
+                        Service brought to you by the City of Fort Collins.</p>
+                    <img style="display: block; margin-left: auto; margin-right: auto; width: 50%;"
+                        src="{% static 'img/CityLogoWhite-01.png' %}">
+                    <span class="notranslate" style="font-size: 12px; display: block; margin-left: auto; margin-right: auto; color: #bdccdb;">Get FoCo {{ code_version }}</span>
                     <div>
     
                     </div>
@@ -165,6 +163,12 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
             .sideNav {
                 width: 320px;
                 float: left;
+                padding-left: 0;
+            }
+
+            .sideNav p {
+                padding-left: 0;
+                padding-right: 0;
             }
         }
     </style>

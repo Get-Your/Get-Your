@@ -64,18 +64,18 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
     {% if field.label == "First Name" %}
     <div class="row">
-        <div class="input">
+        <div class="input double-line">
             <!--TODO: Save input-->
             <input class="fill" name="{{ field.name }}" id="{{ field.id_for_label }}" maxlength="{{ field.max_length }}"
-                value="{{ form.first_name.value|default:'' }}" type="text" style="width:80%;" required
+                value="{{ form.first_name.value|default:'' }}" type="text" style="width:90%;" required
                 autocomplete="off">
             <label class="label">{{field.label}}</label>
         </div>
-        <div class="input">
+        <div class="input double-line">
             <!--TODO: change this to dropdown menu with data-->
             <input class="fill" name="{{ form.last_name.name }}" id="{{ form.last_name.id_for_label }}"
                 maxlength="{{ form.last_name.max_length }}" type="text" value="{{ form.last_name.value|default:'' }}"
-                style="width:100%;" required autocomplete="off">
+                style="width:90%;" required autocomplete="off">
             <label class="label">{{ form.last_name.label }}</label>
         </div>
     </div>
@@ -117,7 +117,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     {% endif %}
     {% endfor %}
 
-    <div id="message">
+    <div id="message" style="margin-bottom: 20px">
         <p>Password must contain the following:</p>
         <p id="letter" class="invalid">A <b>lowercase</b> letter</p>
         <p id="capital" class="invalid">A <b>capital (uppercase)</b> letter</p>

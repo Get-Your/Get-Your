@@ -32,16 +32,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 {% block body %}
 <p id="application_step" class="application-step">STEP {{ step }} OF {{ form_page_number }}</p>
 
-<div class="sideNav">
-    <div class="fadeSmall">
-        <img style="display: block; margin-left: auto; margin-right: auto; width: 50%;"
-            src="{% static 'img/CityLogoWhite-01.png' %}">
-        <h1><b>Almost Done!</b></h1>
-        <p><b>Why are you asking for these documents?</b></p>
-        <p>The documents that you upload will help verify your address and further determine which programs you may be
-            eligible for.</p>
-    </div>
-</div>
+{% with header="Almost Done!" description="<b>Why are you asking for these documents?</b><br><br>The documents that you upload will help verify your address and further determine which programs you may be eligible for." %}
+{% include "partials/side_content.html" with header=header description=description %}
+{% endwith %}
 
 {% if message %}
 <div style="color:red; margin-bottom: 5%;">{{ message }} </div>
@@ -120,6 +113,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         </button>
         <input type="file" name="document_path" id="document_path" required multiple>
     </div>
+
+    <div class="footer-pad">&nbsp;</div>
 
     <div class="footer">
         <button type="submit"> CONTINUE </button>
