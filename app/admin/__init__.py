@@ -48,10 +48,11 @@ from app.admin.filters import (
     CityCoveredListFilter,
     GMAListFilter,
     NeedsVerificationListFilter,
-    needs_income_verification_filter,
+    complete_and_unverified_filter,
 )
 from app.admin.forms import (
     EligibilityProgramRDForm,
+    HouseholdForm,
     IQProgramAddForm,
     IQProgramRDForm,
     ProgramChangeForm,
@@ -136,7 +137,7 @@ def document_path_parsed(obj):
     """
     # Parse the stringified list of document_path values. Dynamically
     # converting to a list would be dangerous, so this is processed manually.
-    if obj.document_path.name != "":
+    if obj.document_path.name != "" and obj.document_path.name != "[]":
         blob_list = (
             obj.document_path.name.replace("[", "")
             .replace("]", "")
@@ -221,6 +222,7 @@ class AddressInline(admin.TabularInline):
 
 class HouseholdInline(admin.TabularInline):
     model = Household
+    form = HouseholdForm
 
     fk_name = "user"
 
@@ -511,8 +513,15 @@ class AppAdminInline(admin.StackedInline):
 
 
 class UserAdmin(admin.ModelAdmin):
-    search_fields = ("last_name__startswith", "first_name__startswith", "email")
-    list_display = ("last_name", "first_name", "email", "last_completed_at")
+    save_on_top = True
+    search_fields = ("last_name__istartswith", "first_name__istartswith", "email")
+    list_display = (
+        "last_name",
+        "first_name",
+        "email",
+        "last_login",
+        "last_completed_field",
+    )
     ordering = (Lower("last_name"), Lower("first_name"))  # case-insensitive
     list_display_links = ("email",)
     list_filter = (
@@ -544,6 +553,10 @@ class UserAdmin(admin.ModelAdmin):
         # 'last_application_parsed',
         "renewal_action_parsed",
     ]
+
+    @admin.display(description="last completed (with date filter)")
+    def last_completed_field(self, obj):
+        return obj.last_completed_at
 
     @admin.display(description="last renewal action")
     def renewal_action_parsed(self, obj):
@@ -799,7 +812,7 @@ class UserAdmin(admin.ModelAdmin):
             user_id=request.user.id,
         )
 
-        check_queryset = needs_income_verification_filter(queryset)
+        check_queryset = complete_and_unverified_filter(queryset)
 
         # check_queryset is a potentially-further-filtered queryset. If their
         # lengths are the same, mark 'income verified'; else return an error msg
@@ -1153,7 +1166,7 @@ class UserAdmin(admin.ModelAdmin):
 
 
 class AddressAdmin(admin.ModelAdmin):
-    search_fields = ("address1__icontains", "address2__icontains")
+    search_fields = ("address1", "address2")
     list_display = ("address1", "address2", "is_in_gma", "is_city_covered")
     ordering = list_display_links = ("address1", "address2")
     list_filter = (GMAListFilter, CityCoveredListFilter)
@@ -1259,7 +1272,7 @@ class AddressAdmin(admin.ModelAdmin):
         else:
             queryset = [input_object]
 
-        # Loop through the queryset (or similated queryset)
+        # Loop through the queryset (or simulated queryset)
         updated_addr_count = 0
         for obj in queryset:
             # Format for address_check. All addresses in the database have been
@@ -1396,9 +1409,9 @@ class AddressAdmin(admin.ModelAdmin):
 
 class EligibilityProgramAdmin(admin.ModelAdmin):
     search_fields = (
-        "user__last_name__startswith",
-        "user__first_name__startswith",
-        "user__email__contains",
+        "user__last_name__istartswith",
+        "user__first_name__istartswith",
+        "user__email",
     )
     list_display = (
         "user_last_name",
@@ -1740,7 +1753,7 @@ class EligibilityProgramRDAdmin(admin.ModelAdmin):
         qs = qs.order_by("friendly_name")
         return qs
 
-    search_fields = ("friendly_name__contains",)
+    search_fields = ("friendly_name",)
     list_display = ("friendly_name", "is_active", "ami_threshold")
     list_filter = ("is_active",)
     list_display_links = ("friendly_name",)
@@ -1759,7 +1772,7 @@ class IQProgramRDAdmin(admin.ModelAdmin):
         qs = qs.order_by("friendly_name")
         return qs
 
-    search_fields = ("friendly_name__contains",)
+    search_fields = ("friendly_name",)
     list_display = ("friendly_name", "is_active")
     list_filter = ("is_active",)
     list_display_links = ("friendly_name",)
@@ -1772,7 +1785,7 @@ class IQProgramRDAdmin(admin.ModelAdmin):
 
 
 class FeedbackAdmin(admin.ModelAdmin):
-    search_fields = ("feedback_comments__contains",)
+    search_fields = ("feedback_comments",)
     list_display = list_display_links = ("created", "star_rating")
     list_filter = ("star_rating",)
     ordering = ("-created",)

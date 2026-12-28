@@ -53,9 +53,11 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
                 color: white;
             }
         </style>
-        <span class="buttonCheck">{{ program.friendly_name }}</span>
+        <span class="buttonCheck"><b>{{ program.friendly_name }}</b></span>
     </label>
     {% endfor %}
+
+    <div class="footer-pad">&nbsp;</div>
 
     <div class="footer">
         <button id="btnContinue" type="submit" disabled> SELECT A PROGRAM </button>

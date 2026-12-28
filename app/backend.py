@@ -36,10 +36,8 @@ from django.core.files.uploadedfile import UploadedFile
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db.models import Q
 from django.db.models.fields.files import FieldFile
+from django.db.models.query import QuerySet
 from django.shortcuts import reverse
-from logger.backend import LogRetry
-from logger.constants import retry_strategy
-from logger.wrappers import LoggerWrapper
 from phonenumber_field.phonenumber import PhoneNumber
 from python_http_client.exceptions import HTTPError as SendGridHTTPError
 from requests.adapters import HTTPAdapter
@@ -63,6 +61,9 @@ from app.models import (
     IQProgramRD,
     User,
 )
+from logger.backend import LogRetry
+from logger.constants import retry_strategy
+from logger.wrappers import LoggerWrapper
 
 # Initialize loggers
 log = LoggerWrapper(logging.getLogger(__name__))
@@ -109,7 +110,7 @@ class QualificationStatus(Enum):
 
 
 def broadcast_sms(phone_Number):
-    message_to_broadcast = "Thank you for creating an account with Get FoCo! Be sure to review the programs you qualify for on your dashboard and click on Apply Now to finish the application process!"
+    message_to_broadcast = "Thank you for creating an account with Get FoCo! Be sure to review the programs you qualify for on your dashboard and click/tap on Apply Now to finish the application process!"
     client = Client(settings.TWILIO_ACCOUNT_SID, settings.TWILIO_AUTH_TOKEN)
 
     try:
@@ -882,42 +883,37 @@ def get_users_iq_programs(
     returns:
         a list of users iq programs
     """
-    # Get the IQ programs that a user has already applied to
+    # Get the active IQ programs that a user has already applied to, sorted by
+    # 'friendly name'
     users_iq_programs = list(
-        IQProgram.objects.select_related("program").filter(user_id=user_id)
+        IQProgram.objects.select_related(
+            "program"
+        ).filter(
+            user_id=user_id
+        ).filter(
+            program__is_active=True
+        ).order_by(
+            'program__friendly_name'
+        )
     )
-
-    # Filter only programs that are active
-    users_iq_programs = [x for x in users_iq_programs if x.program.is_active]
 
     # Get the IQ programs a user is eligible for
-    users_iq_programs_ids = [program.program_id for program in users_iq_programs]
-    active_iq_programs = list(
-        IQProgramRD.objects.filter(
-            Q(is_active=True)
-            & Q(ami_threshold__gte=users_income_as_fraction_of_ami)
-            & ~Q(id__in=users_iq_programs_ids)
-        )
+    active_iq_programs = get_eligible_iq_programs(
+        User.objects.get(id=user_id),
+        users_eligiblity_address,
     )
 
-    # Filter out the active programs that the user is not geographically eligible for.
-    # If the IQ program's requires_is_city_covered is true, then check to make sure
-    # the user's eligibility address is_city_covered.
-    active_iq_programs = [
-        program
-        for program in active_iq_programs
-        if not (
-            program.requires_is_city_covered
-            and not users_eligiblity_address.is_city_covered
-        )
-    ]
+    # Remove the programs the user has already applied for
+    users_iq_programs_ids = [program.program_id for program in users_iq_programs]
+    active_iq_programs = [x for x in active_iq_programs if x.id not in users_iq_programs_ids]
 
-    # Gather list of active programs
+    # Determine if the user needs renewal for any program they've applied for.
+    # This dictates globally whether the user needs renewal
+    needs_renewal = check_if_user_needs_to_renew(user_id, users_iq_programs)
+
+    # Gather list of all (active) programs and loop through them to set the
+    # applicable attributes
     programs = list(chain(users_iq_programs, active_iq_programs))
-    # Determine if the user needs renewal for *any* program, and set as a user-
-    # level 'needs renewal'
-    needs_renewal = check_if_user_needs_to_renew(user_id)
-
     for program in programs:
         program.renewal_interval_year = (
             program.program.renewal_interval_year
@@ -1005,7 +1001,7 @@ def get_eligible_iq_programs(
         is_active=True,
         # If income_as_fraction_of_ami is None, set to 100% to exclude all programs
         ami_threshold__gte=user.household.income_as_fraction_of_ami or 1,
-    )
+    ).order_by('friendly_name')
 
     # Gather all `requires_` fields in the IQProgramRD model along with their
     # corresponding AddressRD Boolean
@@ -1058,7 +1054,9 @@ def get_in_progress_eligiblity_file_uploads(request):
     """
     users_in_progress_file_uploads = (
         EligibilityProgram.objects.filter(
-            Q(user_id=request.user.id) & Q(document_path="")
+            # The first argument is wrapped in Q() so that it can remain the
+            # initial filter (because it's the most important)
+            Q(user_id=request.user.id) & Q(Q(document_path="") | Q(document_path="[]"))
         )
         .select_related("program")
         .values("id", "program__id", "program__friendly_name")
@@ -1104,36 +1102,63 @@ def what_page_renewal(last_renewal_action):
     return None
 
 
-def check_if_user_needs_to_renew(user_id):
-    """Checks if the user needs to renew their application
-    Args:
-        user_id (int): The ID (primary key) of the User object
-    Returns:
-        bool: True if the user needs to renew their application, False otherwise
+def check_if_user_needs_to_renew(
+    user_id: int,
+    applied_programs: list | tuple | QuerySet | None = None,
+):
+    """
+    Check if the user needs to renew their application, based only on the
+    programs they've applied for.
+
+    Parameters
+    ----------
+    user_id : int
+        The primary key (ID) of the User object.
+    applied_programs : list | tuple | QuerySet, optional
+        A number of IQProgram objects that specify programs the the user has
+        applied for.
+
+    Returns
+    -------
+    bool
+        Returns True if the user needs to renew their application; else, False.
+
     """
     user_profile = User.objects.get(id=user_id)
 
-    # Get the highest frequency renewal_interval_year from the IQProgramRD
-    # table and filter out any null renewal_interval_year
-    highest_freq_program = (
-        IQProgramRD.objects.filter(renewal_interval_year__isnull=False)
-        .order_by("renewal_interval_year")
-        .first()
-    )
-
-    # If there are no programs without lifetime enrollment (e.g. without
-    # non-null renewal_interval_year), always return False for needs_renewal
-    if highest_freq_program is None:
+    # Return False (doesn't need renewal) if the user hasn't completed their
+    # initial application
+    if user_profile.last_completed_at is None:
         return False
 
-    highest_freq_renewal_interval = highest_freq_program.renewal_interval_year
+    # If applied_programs DNE or doesn't consist of IQProgram objects, calculate
+    # it here
+    if applied_programs is None or not all(isinstance(x, IQProgram) for x in applied_programs):
+        applied_programs = (
+            IQProgram.objects.filter(
+                user_id=user_id,
+                program__is_active=True,
+            )
+        )
 
-    # The highest_freq_renewal_interval is measured in years. We need to check
-    # if the user's next renewal date is greater than or equal to the current
-    # date.
+    # Sort the the user's applied-for programs by renewal period (shortest
+    # first), ignoring all lifetime-enrollment program (null renewal period)
+    applied_renewal_periods = sorted(
+        [x.program.renewal_interval_year for x in applied_programs if x.program.renewal_interval_year is not None]
+    )
+
+    # If there are no programs remaining programs, return False for
+    # needs_renewal; else, return the single shortest applied renewal period
+    if len(applied_renewal_periods) == 0:
+        return False
+    else:
+        shortest_applied_renewal_period = applied_renewal_periods[0]
+
+    # The shortest_applied_renewal_period is measured in years. Check if the
+    # user's next renewal date is greater than or equal to the current date
     needs_renewal = (
         pendulum.instance(user_profile.last_completed_at).add(
-            years=highest_freq_renewal_interval
+            years=shortest_applied_renewal_period
         )
         <= pendulum.now()
     )
@@ -1300,34 +1325,50 @@ def finalize_application(user, renewal_mode=False, update_user=True):
 
 def enable_renew_now(user_id):
     """
-    Enable the 'Renew Now' button on the dashboard pages
+    Enable the 'Renew Now' button in the dashboard sidenav. This allows the user
+    to renew their application (before being required to do so).
+
+    Parameters
+    ----------
+    user_id : int
+        The primary key (ID) of the User object.
+
+    Returns
+    -------
+    bool
+        Returns True if the user is allowed to renew their applcation; else, False.
+
     """
     # Get the year from the last_completed_at of the user
     user_profile = User.objects.get(id=user_id)
-    last_completed_at = user_profile.last_completed_at.year
+    last_completed_year = user_profile.last_completed_at.year
 
-    # Get the highest frequency renewal_interval_year from the IQProgramRD
-    # table and filter out any null renewal_interval_year
-    highest_freq_program = (
-        IQProgramRD.objects.filter(renewal_interval_year__isnull=False)
-        .order_by("renewal_interval_year")
-        .first()
+    # Gather all (active) programs the user has applied for
+    applied_programs = (
+        IQProgram.objects.filter(
+            user_id=user_id,
+            program__is_active=True,
+        )
     )
 
-    # If there are no programs without lifetime enrollment (e.g. without
-    # non-null renewal_interval_year), always return False
-    if highest_freq_program is None:
-        return False
+    # Sort the the user's applied-for programs by renewal period (shortest
+    # first), ignoring all lifetime-enrollment program (null renewal period)
+    applied_renewal_periods = sorted(
+        [x.program.renewal_interval_year for x in applied_programs if x.program.renewal_interval_year is not None]
+    )
 
-    if (
+    # If there are no programs remaining programs, return False for
+    # needs_renewal; else, return the single shortest applied renewal period
+    if len(applied_renewal_periods) == 0:
+        return False
+    else:
+        shortest_applied_renewal_period = applied_renewal_periods[0]
+
+    return (
         enable_calendar_year_renewal
         and pendulum.now().year
-        == last_completed_at + highest_freq_program.renewal_interval_year
-    ):
-        return True
-    else:
-        return False
-
+        >= last_completed_year + shortest_applied_renewal_period
+    )
 
 def get_iqprogram_requires_fields():
     """

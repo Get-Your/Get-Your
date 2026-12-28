@@ -67,6 +67,7 @@ from app.models import (
     EligibilityProgram,
     EligibilityProgramRD,
     Household,
+    HouseholdMembers,
     User,
     userfiles_path,
 )
@@ -172,6 +173,7 @@ def get_ready(request, **kwargs):
                 "step": 0,
                 "form_page_number": form_page_number,
                 "title": "Ready some Necessary Documents",
+                "adult_id_href": reverse("app:accepted_adult_ids"),
                 "eligiblity_programs": eligiblity_programs,
                 "renewal_mode": renewal_mode,
             },
@@ -1069,6 +1071,9 @@ def household_members(request, **kwargs):
             else False
         )
 
+        # Initialize household_info (for error cases)
+        household_info = None
+
         if request.method == "POST":
             log.debug(
                 "Leaving function (POST)",
@@ -1110,7 +1115,8 @@ def household_members(request, **kwargs):
                                 request.user.householdmembers.household_info
                             )
                         except AttributeError:
-                            household_info = None
+                            # household_info is already None above; ignore this error
+                            pass
 
                         return render(
                             request,
@@ -1130,9 +1136,12 @@ def household_members(request, **kwargs):
                                 "form_page_number": form_page_number,
                                 "title": "Household Members",
                                 "update_mode": update_mode,
+                                "adult_id_href": reverse("app:accepted_adult_ids"),
                                 "form_data": json.dumps(household_info)
                                 if household_info
                                 else [],
+                                "supported_content_types": supported_content_types.values(),
+                                "display_content_types": ", ".join(supported_content_types),
                             },
                         )
 
@@ -1215,9 +1224,12 @@ def household_members(request, **kwargs):
                         "form_page_number": form_page_number,
                         "title": "Household Members",
                         "update_mode": update_mode,
+                        "adult_id_href": reverse("app:accepted_adult_ids"),
                         "form_data": json.dumps(household_info)
                         if household_info
                         else [],
+                        "supported_content_types": supported_content_types.values(),
+                        "display_content_types": ", ".join(supported_content_types),
                     },
                 )
 
@@ -1251,8 +1263,22 @@ def household_members(request, **kwargs):
             form = HouseholdMembersForm(request.POST or None)
             try:
                 household_info = request.user.householdmembers.household_info
+            except HouseholdMembers.DoesNotExist:
+                # If there is no related HouseholdMembers object (checked before
+                # AttributeError), fill the first form element with the
+                # accountholder's name
+                household_info = {
+                    "persons_in_household": [
+                        {
+                            "name": f"{request.user.first_name} {request.user.last_name}",
+                            "birthdate": "",
+                            "identification_path": "",
+                        }
+                    ]
+                }
             except AttributeError:
-                household_info = None
+                # household_info is already None above; ignore this error
+                pass
 
         return render(
             request,
@@ -1265,7 +1291,10 @@ def household_members(request, **kwargs):
                 "form_page_number": form_page_number,
                 "title": "Household Members",
                 "update_mode": update_mode,
+                "adult_id_href": reverse("app:accepted_adult_ids"),
                 "form_data": json.dumps(household_info) if household_info else [],
+                "supported_content_types": supported_content_types.values(),
+                "display_content_types": ", ".join(supported_content_types),
                 "renewal_mode": renewal_mode,
             },
         )
@@ -1283,6 +1312,25 @@ def household_members(request, **kwargs):
         )
         raise
 
+def accepted_adult_ids(request, **kwargs):
+    """ Render a page to view the accepted identification for adults. """
+    try:
+        return render(
+            request,
+            "application/accepted_adult_ids.html",
+        )
+    # General view-level exception catching
+    except:
+        try:
+            user_id = request.user.id
+        except Exception:
+            user_id = None
+        log.exception(
+            "Uncaught view-level exception",
+            function="accepted_adult_ids",
+            user_id=user_id,
+        )
+        raise
 
 @login_required(redirect_field_name="auth_next")
 def programs(request, **kwargs):

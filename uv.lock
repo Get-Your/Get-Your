@@ -370,7 +370,7 @@ wheels = [
 
 [[package]]
 name = "get-your"
-version = "8.0.0"
+version = "9.0.0"
 source = { virtual = "." }
 dependencies = [
     { name = "certifi" },

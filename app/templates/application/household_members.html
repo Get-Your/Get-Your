@@ -43,8 +43,10 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     {% csrf_token %}
 
     <div>
-        <label class="labelword">You indicated you had {{ dependent }} individual(s) in your household, what are their
+        <label class="labelword">You indicated you had {{ dependent }} individual(s) applying for benefits, what are their
             names and birthdates?</label>
+        <br><br>
+        <p class="minor_info">If applying for a minor foster child or someone with special needs, please only include these individuals on the application.</p>
     </div>
 
     {% if message %}
@@ -58,6 +60,8 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
             data-household-member="{{number}}">Upload ID</button>
     </div>
     {% endfor %}
+
+    <div class="footer-pad">&nbsp;</div>
 
     <div class="footer">
         {% if update_mode %}
@@ -83,12 +87,31 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
         position: absolute;
         left: -9999px;
     }
+
+    /* Add 'minor_info' for text to stay slightly smaller than the <label> tag */
+    @media screen and (min-width : 768px) {
+        .minor_info {
+            font-size: max(1.5vw, 12px);
+        }
+    }
+
+    @media screen and (max-width : 767px) {
+        .minor_info {
+            font-size: max(2.9vw, 10px);
+        }
+    }
 </style>
 
 <script>
     var update_mode = "{{ update_mode }}" === "True";
     var renewal_mode = "{{ renewal_mode }}" === "True";
     var formData = JSON.parse('{{ form_data | escapejs }}');
+
+    // Create an array of supported filetypes
+    var supported_filetypes = []
+    {% for itm in supported_content_types %}
+        supported_filetypes.push('{{ itm }}')
+    {% endfor %}
 
     // Hide the id_identification_path inputs and labels using jQuery
     $(document).ready(function () {
@@ -126,13 +149,30 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
             var html = "";
             if (is_eighteen_or_older) {
                 html = `<img src=\"{% static 'img/co_drivers_license_sample.png' %}\" alt=\"Sample Documents\" style=\"margin-bottom:15px\">
-                    <p style=\"color:#13467D\">For accepted proof of identification, <a
-                    href="https://drive.google.com/file/d/1eyJ4sMmoEw2_lLJFVFlAzQcNFk8oF2Lj/view"
-                    style="color:var(--yellow)" target="_blank">please click here</a>
+                    <p style=\"color:#13467D\">Some examples of Adult ID:
+                        <ul style="text-align: left;">
+                            <li>State Driver's License (issued by any U.S. state or territory)</li>
+                            <li>State Identification Card (Non-Driver ID)</li>
+                            <li>U.S. Passport or U.S. Passport Card</li>
+                            <li>Foreign Passport</li>
+                            <li>Permanent Resident Card (Green Card) (Form I-551)</li>
+                            <li>Employment Authorization Document (EAD) (Form I-766)</li>
+                        </ul>
+                        Please make sure the names are clear.<br>
+                        For a full list of accepted IDs, <a href="{{ adult_id_href }}" style="color:var(--yellow)" target="_blank">please click/tap here</a>.
                     </p>`;
             } else {
                 html = `<img src=\"{% static 'img/co_drivers_license_sample.png' %}\" alt=\"Sample Documents\" style=\"margin-bottom:15px\">
-                    <p style=\"color:#13467D\">Child ID can include things like Free and Reduced Lunch, medical ID, student ID, or birth certificate. Please make sure the names are clear.
+                    <p style=\"color:#13467D\">Some examples of Child ID:
+                        <ul style="text-align: left;">
+                            <li><span class="notranslate">PSD </span>Free/Reduced Lunch approval letter</li>
+                            <li><span class="notranslate">Medicaid </span>or CHP+ card</li>
+                            <li>School ID</li>
+                            <li>ParentVUE student profile</li>
+                            <li>Birth certificate</li>
+                            <li>Passport</li>
+                        </ul>
+                        Please make sure the names are clear.
                     </p>`;
             }
 
@@ -150,17 +190,45 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
             if (file) {
                 var reader = new FileReader()
                 reader.onload = (e) => {
-                    Swal.fire({
-                        title: "Your uploaded file",
-                        confirmButtonColor: '#13467D',
-                        imageUrl: e.target.result,
-                        imageAlt: "The uploaded file"
-                    }).then((result) => {
-                        // Set the background color of the file-upload-btn to green and
-                        // change the text of the button to "Uploaded" and disable the button
-                        $(this).css("background-color", "green");
-                        $(this).text("File Uploaded");
-                    });
+                    // Display a modal error if a supported filetype is not received. This is a supplement to the backend validation, for user convenience
+                    if (supported_filetypes.indexOf(e.target.result.split(';')[0].replace('data:', '')) == -1) {
+                        Swal.fire({
+                            icon: "error",
+                            title: "File is not a valid type",
+                            confirmButtonColor: '#13467D',
+                            text: "Only these file types are supported: {{ display_content_types }}"
+                        });
+                    } else {
+                        // Open a PDF with an embed
+                        if (e.target.result.startsWith("data:application/pdf")) {
+                            Swal.fire({
+                                title: "Your uploaded file",
+                                confirmButtonColor: '#13467D',
+                                // The height setting is tricky because the embed will be scrollable (as applicable); don't want to confuse the user with too many differing scrollbars
+                                // Set the height as the 'window height' less 250 vertical pixels (needed for the static portions of the dialog).
+                                // This is consistent regardless of user zoom levels because $(window).height() is contextual with window zoom
+                                // Note that this is the largest comfortable embed size, which might look strange for single-page PDFs
+                                html: '<embed width="100%" height="' + ($(window).height() - 250) + 'px" name="pdfviewer" src="' + e.target.result + '">'
+                            }).then((result) => {
+                                // Set the background color of the file-upload-btn to green and
+                                // change the text of the button to "Uploaded" and disable the button
+                                $(this).css("background-color", "green");
+                                $(this).text("File Uploaded");
+                            });
+                        } else {
+                            Swal.fire({
+                                title: "Your uploaded file",
+                                confirmButtonColor: '#13467D',
+                                imageUrl: e.target.result,
+                                imageAlt: "The uploaded file"
+                            }).then((result) => {
+                                // Set the background color of the file-upload-btn to green and
+                                // change the text of the button to "Uploaded" and disable the button
+                                $(this).css("background-color", "green");
+                                $(this).text("File Uploaded");
+                            });
+                        }
+                    }
 
                     // Set the value of the nearest id_identification_path to the file
                     // Encode the file contents as a Base64 string
@@ -179,7 +247,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
             var empty_identification_paths = 0;
             $(".household_member").each(function () {
                 var household_member = $(this).attr("id");
-                var identification_path = $(`#${household_member} > input[name="identification_path"]`).val();
+                var identification_path = $(this).find("input[id='id_identification_path']").val();
                 if (identification_path === "") {
                     empty_identification_paths++;
                     $(`#${household_member} > .file-upload-btn`).css("background-color", "red");
@@ -191,7 +259,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
                     title: 'Household Information',
                     text: 'Please upload a photo of your ID for each member of your household.',
                     icon: 'error',
-                    confirmButtonText: 'Ok',
                     confirmButtonColor: '#13467D'
                 });
             }

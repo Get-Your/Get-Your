@@ -22,7 +22,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 {% include "partials/head.html" with title=title css="application" %}
 
-<body style="height:100vh">
+<body>
     {% include "partials/environment_banner.html" with is_prod=is_prod db_env_str=db_env_str %}
 
     <div class="fadeLarge">
@@ -33,7 +33,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
     {% block navigation %}
     {% endblock %}
 
-    <div class="content desktop" style="height: 150vh;">
+    <div class="content desktop">
         {% block body %}
         {% endblock %}
     </div>
