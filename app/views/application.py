@@ -1141,7 +1141,9 @@ def household_members(request, **kwargs):
                                 if household_info
                                 else [],
                                 "supported_content_types": supported_content_types.values(),
-                                "display_content_types": ", ".join(supported_content_types),
+                                "display_content_types": ", ".join(
+                                    supported_content_types
+                                ),
                             },
                         )
 
@@ -1312,8 +1314,9 @@ def household_members(request, **kwargs):
         )
         raise
 
+
 def accepted_adult_ids(request, **kwargs):
-    """ Render a page to view the accepted identification for adults. """
+    """Render a page to view the accepted identification for adults."""
     try:
         return render(
             request,
@@ -1331,6 +1334,7 @@ def accepted_adult_ids(request, **kwargs):
             user_id=user_id,
         )
         raise
+
 
 @login_required(redirect_field_name="auth_next")
 def programs(request, **kwargs):
@@ -1492,6 +1496,9 @@ def files(request, **kwargs):
                                 "form_page_number": form_page_number,
                                 "title": "Files",
                                 "file_upload": json.dumps({"success_status": False}),
+                                "display_content_types": ", ".join(
+                                    supported_content_types
+                                ),
                                 "renewal_mode": renewal_mode,
                             },
                         )
@@ -1542,6 +1549,7 @@ def files(request, **kwargs):
                             "form_page_number": form_page_number,
                             "title": "Files",
                             "file_upload": json.dumps({"success_status": True}),
+                            "display_content_types": ", ".join(supported_content_types),
                             "renewal_mode": renewal_mode,
                         },
                     )
@@ -1576,6 +1584,7 @@ def files(request, **kwargs):
                     "form_page_number": form_page_number,
                     "title": "Files",
                     "file_upload": json.dumps({"success_status": None}),
+                    "display_content_types": ", ".join(supported_content_types),
                     "renewal_mode": renewal_mode,
                 },
             )
