@@ -34,3 +34,6 @@ dependencies = [
 dev = [
     "rich~=15.0.0",
 ]
+
+[tool.uv]
+exclude-newer = "7 days"
