@@ -600,8 +600,8 @@ class IQProgramRD(GenericTimeStampedModel):
     )
 
     is_active = models.BooleanField(
-        default=True,
-        db_default=True,
+        default=False,
+        db_default=False,
         help_text=_(
             "Designates whether the program is in-use or not. "
             "Unselect this instead of deleting programs."
@@ -783,8 +783,8 @@ class EligibilityProgramRD(GenericTimeStampedModel):
     )
 
     is_active = models.BooleanField(
-        default=True,
-        db_default=True,
+        default=False,
+        db_default=False,
         help_text=_(
             "Designates whether the program is in-use or not. "
             "Unselect this instead of deleting programs."
