@@ -527,7 +527,9 @@ class IQProgramRD(GenericTimeStampedModel):
         decimal_places=2,
         help_text=_(
             "Income threshold of the program, as a fraction of AMI "
-            "(e.g. '0.30' == 30% of AMI)."
+            "(e.g. '0.30' == 30% of AMI). A program with no income "
+            "restrictions will have a threshold of '1.0' (100% of AMI), which"
+            "is the highest income registered here."
         ),
     )
 
@@ -755,7 +757,7 @@ class EligibilityProgramRD(GenericTimeStampedModel):
         decimal_places=2,
         help_text=_(
             "Income threshold of the program, as a fraction of AMI "
-            "(e.g. '0.30' == 30% of AMI)"
+            "(e.g. '0.30' == 30% of AMI)."
         ),
     )
 
