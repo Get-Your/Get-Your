@@ -629,7 +629,7 @@ def broadcast_email(email):
         log.exception(e, function="broadcast_email")
 
 
-def broadcast_email_pw_reset(email, content):
+def broadcast_email_pw_reset(email, content, user_id=None):
     message = Mail(
         subject="Password Reset Requested",
         from_email=settings.CONTACT_EMAIL,
@@ -646,11 +646,13 @@ def broadcast_email_pw_reset(email, content):
         log.info(
             f"Sendgrid returned HTTP {response.status_code}",
             function="broadcast_email_pw_reset",
+            user_id=user_id,
         )
     except Exception as e:
         log.exception(
             e,
             function="broadcast_email_pw_reset",
+            user_id=user_id,
         )
 
 
