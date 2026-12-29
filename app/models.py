@@ -527,7 +527,9 @@ class IQProgramRD(GenericTimeStampedModel):
         decimal_places=2,
         help_text=_(
             "Income threshold of the program, as a fraction of AMI "
-            "(e.g. '0.30' == 30% of AMI)."
+            "(e.g. '0.30' == 30% of AMI). A program with no income "
+            "restrictions will have a threshold of '1.0' (100% of AMI), which"
+            "is the highest income registered here."
         ),
     )
 
@@ -600,8 +602,8 @@ class IQProgramRD(GenericTimeStampedModel):
     )
 
     is_active = models.BooleanField(
-        default=True,
-        db_default=True,
+        default=False,
+        db_default=False,
         help_text=_(
             "Designates whether the program is in-use or not. "
             "Unselect this instead of deleting programs."
@@ -755,7 +757,7 @@ class EligibilityProgramRD(GenericTimeStampedModel):
         decimal_places=2,
         help_text=_(
             "Income threshold of the program, as a fraction of AMI "
-            "(e.g. '0.30' == 30% of AMI)"
+            "(e.g. '0.30' == 30% of AMI)."
         ),
     )
 
@@ -783,8 +785,8 @@ class EligibilityProgramRD(GenericTimeStampedModel):
     )
 
     is_active = models.BooleanField(
-        default=True,
-        db_default=True,
+        default=False,
+        db_default=False,
         help_text=_(
             "Designates whether the program is in-use or not. "
             "Unselect this instead of deleting programs."

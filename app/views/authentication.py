@@ -54,6 +54,11 @@ def password_reset_request(request, **kwargs):
                 associated_users = User.objects.filter(Q(email=data))
                 if associated_users.exists():
                     for user in associated_users:
+                        log.debug(
+                            "Password reset requested for '%s'", data,
+                            function="password_reset_request",
+                            user_id=user.id,
+                        )
                         email_template_name = "authentication/password_reset_email.txt"
                         c = {
                             "email": user.email,
@@ -66,7 +71,11 @@ def password_reset_request(request, **kwargs):
                         }
                         email = render_to_string(email_template_name, c)
                         try:
-                            broadcast_email_pw_reset(user.email, email)
+                            broadcast_email_pw_reset(
+                                user.email,
+                                email,
+                                user_id=user.id,
+                            )
                         except BadHeaderError:
                             msg = "Invalid header found"
                             log.exception(
@@ -77,6 +86,10 @@ def password_reset_request(request, **kwargs):
                             return HttpResponse(msg)
                         return redirect("/password_reset/done/")
                 else:
+                    log.debug(
+                        "Password reset requested for '%s' (no matching email found)", data,
+                        function="password_reset_request",
+                    )
                     return redirect("/password_reset/done/")
         password_reset_form = PasswordResetForm()
 
